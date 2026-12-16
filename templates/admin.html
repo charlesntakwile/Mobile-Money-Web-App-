@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block body %}
+{% if not authed %}
+<div class="card"><h1>Admin</h1><form method="post">
+<label for="password">Admin password</label><input id="password" name="password" type="password" required>
+<button>Enter</button></form></div>
+{% else %}
+<div class="row">
+<div class="card"><div class="mut">Total money in system</div><div class="big">{{ "{:,.2f}".format(total) }}</div><div class="mut">Must never change after transfers</div></div>
+<div class="card"><div class="mut">Fees collected</div><div class="big">{{ "{:,.2f}".format(fees) }}</div></div>
+</div>
+<div class="card"><h2>Wallets</h2><div class="tw"><table>
+<tr><th>Name</th><th>Phone</th><th>Type</th><th>Balance</th><th>Status</th><th></th></tr>
+{% for w in wallets %}<tr><td>{{ w.owner_name }}</td><td>{{ w.phone }}</td><td>{{ w.wallet_type }}</td>
+<td>{{ "{:,.2f}".format(w.balance) }}</td><td>{{ w.status }}</td>
+<td>{% if w.status == 'BLOCKED' %}<form method="post" action="{{ url_for('unblock') }}"><input type="hidden" name="phone" value="{{ w.phone }}"><button class="sm">Unblock</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><h2>Suspicious activity (last 10 minutes)</h2>
+{% if suspicious %}<div class="tw"><table><tr><th>Wallet</th><th>Sends</th><th>Total</th></tr>
+{% for s in suspicious %}<tr><td>{{ s.from_name }} ({{ s.from_phone }})</td><td>{{ s.n }}</td><td>{{ "{:,.2f}".format(s.total) }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="mut">Nothing flagged.</p>{% endif %}</div>
+<div class="card"><h2>Daily volume</h2><div class="tw"><table><tr><th>Day</th><th>Type</th><th>Count</th><th>Volume</th><th>Fees</th></tr>
+{% for d in daily %}<tr><td>{{ d.day }}</td><td>{{ d.txn_type }}</td><td>{{ d.n }}</td><td>{{ "{:,.2f}".format(d.volume) }}</td><td>{{ "{:,.2f}".format(d.fees) }}</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h2>Recent transactions</h2><div class="tw"><table><tr><th>Ref</th><th>Type</th><th>From</th><th>To</th><th>Amount</th><th>Fee</th></tr>
+{% for t in recent %}<tr><td>{{ t.ref }}</td><td>{{ t.txn_type }}</td><td>{{ t.from_name }}</td><td>{{ t.to_name }}</td><td>{{ "{:,.2f}".format(t.amount) }}</td><td>{{ "{:,.2f}".format(t.fee) }}</td></tr>{% endfor %}</table></div></div>
+<a href="{{ url_for('admin_logout') }}">Log out of admin</a>
+{% endif %}
+{% endblock %}

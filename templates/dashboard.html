@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}My wallet{% endblock %}
+{% block body %}
+<div class="card"><div class="mut">{{ me.wallet_type }} wallet, {{ me.phone }}</div>
+<div class="big">MWK {{ "{:,.2f}".format(me.balance) }}</div></div>
+
+<div class="row">
+<div class="card"><h2>Send money</h2>
+<form method="post" action="{{ url_for('send') }}">
+<label for="to">Receiver phone</label><input id="to" name="to" inputmode="numeric" required>
+<label for="amount">Amount (MWK)</label><input id="amount" name="amount" type="number" min="1" step="0.01" required>
+<label for="pin">Your PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" maxlength="4" required>
+<button>Send</button></form>
+<p class="mut">Fees: up to 10,000 = 100; up to 100,000 = 300; up to 500,000 = 800; up to 2,000,000 = 1,500.</p></div>
+
+{% if session.wtype == 'AGENT' %}
+<div class="card"><h2>Agent cash-in</h2>
+<form method="post" action="{{ url_for('cashin') }}">
+<label for="customer">Customer phone</label><input id="customer" name="customer" inputmode="numeric" required>
+<label for="camount">Amount (MWK)</label><input id="camount" name="amount" type="number" min="1" step="0.01" required>
+<button>Cash in</button></form></div>
+{% endif %}
+</div>
+
+<div class="card"><h2>Mini statement</h2><div class="tw"><table>
+<tr><th>Time</th><th>Type</th><th>Other party</th><th>Amount</th><th>Fee</th></tr>
+{% for t in txns %}{% set out = t.from_phone == me.phone %}
+<tr><td>{{ t.created_at.strftime('%d %b %H:%M') }}</td><td>{{ t.txn_type }}</td>
+<td>{{ t.to_name if out else t.from_name }}</td>
+<td class="{{ 'out' if out else 'in' }}">{{ '-' if out else '+' }}{{ "{:,.2f}".format(t.amount) }}</td>
+<td>{{ "{:,.2f}".format(t.fee) if out else '' }}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">No transactions yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}
